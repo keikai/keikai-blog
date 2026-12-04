@@ -17,15 +17,15 @@ imgDir: "2026-12-axyra-agent-skill"
 
 # What We Learned Developing and Testing the Axyra Agent Skill
 
-AI coding agents can help developers write code and learn unfamiliar APIs. While preparing Axyra Sheets, our Java library for reading, writing, and processing Excel files, we wanted to make that approach easier for developers getting started with the library.
+When a developer starts using a new spreadsheet API, a task such as exporting a workbook can involve more than finding a save method. The program may run and produce a file, yet a formula or another workbook feature may be missing when someone opens it. We wanted developers using AI coding agents to get help with those decisions and checks while writing Java code with Axyra Sheets, our library for reading, writing, and processing Excel files.
 
-Alongside documentation and examples, we considered a Model Context Protocol (MCP) server and an agent skill. We chose to develop the Axyra Agent Skill to provide API guidance directly within the coding workflow. However, our first version did not always help. Some tasks took longer and consumed more tokens, and additional API descriptions did not reliably prevent incorrect assumptions.
+We already had documentation and examples, but an agent still needed to find the relevant guidance for a particular task. We considered a Model Context Protocol (MCP) server and an agent skill, then built the Axyra Agent Skill to guide that search inside the coding workflow. Its `SKILL.md` entry point directs the agent to focused references, including examples and checks for the output it produces.
 
-We began testing the generated programs and checking their outputs. Those tests showed where the skill needed clearer instructions, where its advice was wrong, and where the API itself needed a change. This post explains two examples, the results of our evaluations, and what we learned about maintaining the skill.
+The first version did not always help. Some tasks took longer and consumed more tokens, and additional API descriptions did not reliably prevent incorrect assumptions. We tested the generated programs and their outputs to find out why. The failures led us to revise the skill and, in one case, the library itself. This post covers two cases, the evaluation results, and how we now maintain the guidance.
 
 ## TL;DR
 
-Testing helped us correct Goal Seek guidance and uncover an API problem in ODS export. In two Claude evaluations, agents using the skill passed more tasks and used 20–28% fewer tokens and 22–26% less time. Most of the additional passes came from correctly identifying library limitations and offering alternatives. These evaluations compared workflows with and without the skill; they did not isolate the effect of skill revisions over time.
+Checking generated output exposed incorrect guidance in the skill and a problem in the library's file export. In two Claude evaluations, agents using the skill passed more tasks and used 20–28% fewer tokens and 22–26% less time. Most of the additional passes came from correctly identifying library limitations and offering alternatives. These evaluations compared workflows with and without the skill; they did not isolate the effect of skill revisions over time.
 
 ## Table of Contents
 
@@ -38,7 +38,7 @@ Testing helped us correct Goal Seek guidance and uncover an API problem in ODS e
 
 ## What the skill needed to teach
 
-The skill contains instructions in `SKILL.md` and supporting references. It directs the agent to the API examples or troubleshooting notes relevant to its task.
+The skill's references cover API examples, format limitations, and troubleshooting notes. The agent can consult the parts relevant to the task it is working on.
 
 A spreadsheet API lets developers create and modify workbooks containing worksheets, values, and formulas. Common tasks include writing data, calculating formulas, and exporting files. Goal Seek is a more advanced operation that adjusts an input until a formula reaches a specified result.
 
