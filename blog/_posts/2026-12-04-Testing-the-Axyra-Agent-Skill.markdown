@@ -6,7 +6,7 @@ categories: "Axyra"
 excerpt: "How we tested the Axyra Agent Skill, corrected its guidance, and improved the API while measuring correctness, token use, and completion time."
 index-intro: >-
   We built the Axyra Agent Skill to help coding agents use our spreadsheet API. Testing showed where the guidance helped, where it was wrong, and where the API itself needed a fix.
-image: "2026-12-axyra-agent-skill/testing-workflow.png"
+image: "2026-12-axyra-agent-skill/skill-optimization.png"
 tags: developer java excel axyra agent-skills
 author: "James Chu"
 authorImg: "/images/author/james.png"
@@ -99,7 +99,7 @@ We evaluated two Claude models: Opus, designed for more demanding reasoning task
 
 Pass counts are averages across three repetitions, and percentages use the unrounded counts. Token and time changes are relative to the same model without the skill. These figures describe the observed runs; three repetitions per task do not establish statistical significance.
 
-Each evaluation included eight diagnostic tasks. Across three repetitions, this gave 24 diagnostic runs per condition. Opus passed 19 of 24 without the skill and 24 of 24 with it. Sonnet passed 21 of 24 without the skill and 24 of 24 with it. These tasks accounted for most of the additional passes. As the ODS example shows, a pass could mean correctly recognizing a limitation and offering an alternative.
+The 48 Opus tasks and 51 Sonnet tasks each included eight diagnostic tasks. Each diagnostic task was run three times, giving 24 runs per model in each condition. Opus passed 19 of these runs without the skill and all 24 with it; Sonnet passed 21 without the skill and all 24 with it. Most of the overall improvement came from these diagnostic tasks. As the ODS example shows, passing could mean correctly explaining a limitation and offering an alternative.
 
 Many ordinary tasks already passed without the skill. All ten basic tasks in the Opus evaluation passed in both conditions. Larger efficiency improvements appeared in tasks involving format limitations, formula chains, chart reconstruction, template grouping, and migration differences. Relevant guidance could save the agent from inspecting many methods or running experiments to discover a constraint.
 
@@ -120,16 +120,24 @@ These tests helped us improve both the Axyra Agent Skill and the API. We correct
 
 ## Try the skill with your own workbook
 
-To try the [Axyra Agent Skill](https://doc.keikai.io/axyra/sheets/java/dev-ref/AI_Assisted_Development), install it using the developer guide. Then give your coding agent the Axyra version used in your project, a workbook you know, and a result it can check.
-
-For example, if `Budget!B10` in `budget.xlsx` contains `=SUM(B2:B9)`, you could use this prompt:
+After installing the skill and setting up Axyra using the [developer guide](https://doc.keikai.io/axyra/sheets/java/dev-ref/AI_Assisted_Development), try the following prompt. The agent will create a small workbook, modify it, and check that its formula still works after saving and reopening. No input file is required.
 
 ```text
-Use the Axyra Sheets skill and the Axyra version in this project.
-Open budget.xlsx and write a copy named budget-updated.xlsx.
-On the Budget sheet, set B2 to 1200. Preserve the formula in B10.
-Build and run the Java program. Reopen the saved copy and print the
-formula in B10 and its calculated value. Then change B2 to 1300 in
-memory, recalculate, and report whether B10 increased by 100.
-Keep budget.xlsx intact and report any check you could not run.
+Use the Axyra Agent Skill and the Axyra version in this project.
+
+Create a workbook with a sheet named Budget.
+Set B2:B9 to 100 each, and set B10 to =SUM(B2:B9).
+Save it as budget.xlsx.
+
+Reopen budget.xlsx, change B2 to 1200, and save a separate copy
+as budget-updated.xlsx. Preserve the formula in B10.
+
+Build and run the Java program. Reopen budget-updated.xlsx and
+verify that B10 still contains the formula and calculates to 1900.
+
+Then change B2 to 1300 in memory, recalculate, and verify that
+B10 becomes 2000.
+
+Report the checks and their results. Clearly state any check
+you could not run.
 ```
